@@ -1,0 +1,15 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Enterprise Platform</title>
+<style>body{font-family:system-ui;max-width:640px;margin:2rem auto;padding:0 1rem}input,button{padding:.5rem;margin:.2rem}li{margin:.4rem 0}</style>
+<h1>Enterprise Platform</h1>
+<form id="login"><input id="u" placeholder="User" required><input id="p" type="password" placeholder="Password" required><button>Sign in</button></form>
+<form id="add"><input id="n" placeholder="Name" required><input id="i" placeholder="Industry" required><input id="e" type="number" min="0" placeholder="Employees" required><button>Add</button></form>
+<p id="msg"></p><ul id="list"></ul>
+<script>
+const $=id=>document.getElementById(id);let auth='';
+async function api(path='',opt={}){const r=await fetch('/api/enterprises'+path,{...opt,headers:{Authorization:auth,'Content-Type':'application/json'}});
+ if(!r.ok){$('msg').textContent='Request failed: '+r.status;throw r}$('msg').textContent='';return r.status===204?null:r.json()}
+async function load(){const data=await api();$('list').replaceChildren(...data.map(x=>{const li=document.createElement('li'),b=document.createElement('button');
+ li.textContent=`${x.name} | ${x.industry} | ${x.employees} `;b.textContent='Delete';b.onclick=async()=>{await api('/'+x.id,{method:'DELETE'});load()};li.append(b);return li}))}
+$('login').onsubmit=ev=>{ev.preventDefault();auth='Basic '+btoa($('u').value+':'+$('p').value);load()};
+$('add').onsubmit=async ev=>{ev.preventDefault();await api('',{method:'POST',body:JSON.stringify({name:$('n').value,industry:$('i').value,employees:+$('e').value})});ev.target.reset();load()};
+</script>

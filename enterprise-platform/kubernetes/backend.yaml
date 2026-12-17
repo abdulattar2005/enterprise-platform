@@ -1,0 +1,22 @@
+# Uses in-memory H2 (demo only). Set image to your registry; create secret ep-secret with APP_PASSWORD.
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: ep-backend}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: ep}}
+  template:
+    metadata: {labels: {app: ep}}
+    spec:
+      containers:
+        - name: backend
+          image: YOUR_REGISTRY/ep-backend:1.0.0
+          ports: [{containerPort: 8080}]
+          envFrom: [{secretRef: {name: ep-secret}}]
+          readinessProbe: {httpGet: {path: /actuator/health/readiness, port: 8080}, initialDelaySeconds: 20}
+          livenessProbe: {httpGet: {path: /actuator/health/liveness, port: 8080}, initialDelaySeconds: 40}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: ep-backend}
+spec: {selector: {app: ep}, ports: [{port: 80, targetPort: 8080}]}
